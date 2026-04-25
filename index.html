@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,25 +8,91 @@
 </head>
 <body>
 <main>
-<section id="game">
-<time></time>
-<p>hello world</p>
-<input autofocus type="text">
-</section>
-<section id="results">
-<h2>WPM</h2>
-<h3 id="results-wpm"></h3>
+    <section id="sidebar">
+        <div id="history">
+            <div id="history-header">
+                <h2>Practice History</h2>
+                <div id="history-actions">
+                    <button id="toggleChartBtn" class="small-btn">Chart</button>
+                    <button id="clearHistoryBtn" class="small-btn">Clear</button>
+                </div>
+            </div>
+            
+            <div id="history-chart" style="display: none;">
+                <div id="chart-container">
+                    <svg id="chart-svg"></svg>
+                    <div id="chart-tooltip" class="chart-tooltip"></div>
+                </div>
+            </div>
+            
+            <div id="history-list"></div>
+            <div id="no-history">No history yet. Start typing!</div>
+        </div>
+    </section>
 
-<h2>Accuracy</h2>
-<h3 id="results-accuracy"></h3>
+    <section id="main-content">
+        <div id="settings">
+            <div class="setting-row">
+                <div class="setting-group">
+                    <span class="setting-label">Practice Mode</span>
+                    <div class="setting-options">
+                        <button class="setting-btn active" data-mode="words">Words</button>
+                        <button class="setting-btn" data-mode="word">Single</button>
+                        <button class="setting-btn" data-mode="sentence">Sentence</button>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <span class="setting-label">Time Mode</span>
+                    <div class="setting-options">
+                        <button class="setting-btn active" data-time-mode="countdown">Countdown</button>
+                        <button class="setting-btn" data-time-mode="stopwatch">Stopwatch</button>
+                    </div>
+                </div>
+                
+                <button id="theme-toggle">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <span id="theme-text">Dark</span>
+                </button>
+            </div>
+            
+            <div class="action-row">
+                <button id="reloadBtn" class="action-btn primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19.933 13.041a8 8 0 1 1 -9.925 -8.788c3.899 -1 7.935 1.007 9.425 4.747" />
+                        <path d="M20 4v5h-5" />
+                    </svg>
+                    Try Again
+                </button>
+            </div>
+        </div>
 
-<button id="reloadBtn"><svg   width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.5"  stroke-linecap="round"  stroke-linejoin="round"  ><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M19.933 13.041a8 8 0 1 1 -9.925 -8.788c3.899 -1 7.935 1.007 9.425 4.747" /><path d="M20 4v5h-5" /></svg></button>
+        <div id="game-area">
+            <time id="timer">30</time>
+            <p id="text">hello world</p>
+            <input autofocus type="text">
+        </div>
 
-
-
-
-</section>
+        <section id="results">
+            <div id="stats">
+                <div class="stat-item">
+                    <h2>WPM</h2>
+                    <h3 id="results-wpm"></h3>
+                </div>
+                <div class="stat-item">
+                    <h2>Accuracy</h2>
+                    <h3 id="results-accuracy"></h3>
+                </div>
+                <div class="stat-item">
+                    <h2>Time</h2>
+                    <h3 id="results-time"></h3>
+                </div>
+            </div>
+        </section>
+    </section>
 </main>
 </body>
-<script type="module" src="script.js"></script> 
+<script type="module" src="script.js"></script>
 </html>
