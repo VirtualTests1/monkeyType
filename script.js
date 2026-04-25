@@ -10,7 +10,6 @@ const $accuracy = document.querySelector('#results-accuracy');
 const $resultsTime = document.querySelector('#results-time');
 const $reloadBtn = document.querySelector('#reloadBtn');
 const $themeToggle = document.querySelector('#theme-toggle');
-const $themeText = document.querySelector('#theme-text');
 const $historyList = document.querySelector('#history-list');
 const $noHistory = document.querySelector('#no-history');
 const $toggleChartBtn = document.querySelector('#toggleChartBtn');
@@ -78,7 +77,7 @@ function updateThemeButton() {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
-            <span id="theme-text">Dark</span>
+            <span>Dark</span>
         `;
     } else {
         $themeToggle.innerHTML = `
@@ -93,7 +92,7 @@ function updateThemeButton() {
                 <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
                 <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
             </svg>
-            <span id="theme-text">Light</span>
+            <span>Light</span>
         `;
     }
 }
@@ -257,6 +256,11 @@ function initEvents() {
 }
 
 function moveToNextWord($currentWord) {
+    const $allLetters = $currentWord.querySelectorAll('m-letter');
+    $allLetters.forEach($letter => {
+        $letter.classList.remove('active', 'is-last');
+    });
+    
     const $nextWord = $currentWord.nextElementSibling;
     
     $currentWord.classList.remove('active', 'marked');
@@ -368,10 +372,10 @@ function onInput() {
         $letter.classList.add(letterClass);
     });
     
-    const $currentLetter = $currentWord.querySelector('m-letter.active');
-    if ($currentLetter) {
-        $currentLetter.classList.remove('active', 'is-last');
-    }
+    const $activeLetters = $paragraph.querySelectorAll('m-letter.active');
+    $activeLetters.forEach($letter => {
+        $letter.classList.remove('active', 'is-last');
+    });
     
     const inputLength = inputValue.length;
     const $nextActiveLetter = $allLetters[inputLength];
@@ -382,11 +386,6 @@ function onInput() {
         const $lastLetter = $allLetters[$allLetters.length - 1];
         if ($lastLetter) {
             $lastLetter.classList.add('active', 'is-last');
-        }
-        
-        const allCorrect = inputValue === currentWord;
-        if (allCorrect) {
-            moveToNextWord($currentWord);
         }
     }
 }
@@ -419,13 +418,13 @@ function gameOver() {
     if (settings.timeMode === 'countdown') {
         actualTime = INITIAL_TIME;
         correctChars = correctLetter;
-        totalChars = totalLetters + (correctWords > 0 ? correctWords - 1 : 0);
-        wpm = calculateWPM(correctLetter + (correctWords > 0 ? correctWords - 1 : 0), actualTime);
+        totalChars = totalLetters;
+        wpm = calculateWPM(correctLetter, actualTime);
     } else {
         actualTime = elapsedTime > 0 ? elapsedTime : 1;
         correctChars = correctLetter;
-        totalChars = totalLetters + (correctWords > 0 ? correctWords - 1 : 0);
-        wpm = calculateWPM(correctLetter + (correctWords > 0 ? correctWords - 1 : 0), actualTime);
+        totalChars = totalLetters;
+        wpm = calculateWPM(correctLetter, actualTime);
     }
     
     $wpm.textContent = Math.round(wpm);
@@ -517,15 +516,6 @@ function renderHistory() {
             deleteHistoryItem(index);
         });
     });
-}
-
-function getModeLabel(mode) {
-    switch (mode) {
-        case 'word': return 'Single Word';
-        case 'sentence': return 'Sentence';
-        case 'words': return 'Words';
-        default: return mode;
-    }
 }
 
 function reuseHistoryItem(index) {
