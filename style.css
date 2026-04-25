@@ -13,6 +13,7 @@
     --input-bg: #fff;
     --border-color: #ddd;
     --hover-bg: #e0e0e0;
+    --sidebar-bg: #fff;
 }
 
 :root[data-theme="dark"] {
@@ -22,33 +23,56 @@
     --input-bg: #333;
     --border-color: #444;
     --hover-bg: #444;
+    --sidebar-bg: #2a2a2a;
+}
+
+* {
+    box-sizing: border-box;
 }
 
 body {
     background: var(--bg-color);
     color: var(--text-color);
     font-family: Menlo, monospace;
-    display: grid;
-    justify-content: center;   
-    padding: 32px;
-    margin-top: 32px;
+    padding: 24px;
+    margin: 0;
     transition: background-color 0.3s ease, color 0.3s ease;
+    min-height: 100vh;
 }
 
-section {
-    padding: 16px;
+main {
+    display: flex;
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+#sidebar {
+    width: 300px;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    max-width: 600px;
+}
+
+#main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
 #settings {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 16px;
-    margin-bottom: 16px;
-    align-items: center;
+    margin-bottom: 24px;
+}
+
+.setting-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
 }
 
 .setting-group {
@@ -58,26 +82,26 @@ section {
 }
 
 .setting-label {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--gray);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
 }
 
 .setting-options {
     display: flex;
-    gap: 8px;
+    gap: 6px;
 }
 
 .setting-btn {
     background: transparent;
     border: 1px solid var(--border-color);
     color: var(--gray);
-    padding: 8px 16px;
-    border-radius: 8px;
+    padding: 6px 14px;
+    border-radius: 6px;
     cursor: pointer;
     font-family: Menlo, monospace;
-    font-size: 14px;
+    font-size: 13px;
     transition: all 0.2s ease;
 }
 
@@ -96,15 +120,16 @@ section {
     background: transparent;
     border: 1px solid var(--border-color);
     color: var(--text-color);
-    padding: 8px 16px;
-    border-radius: 8px;
+    padding: 6px 14px;
+    border-radius: 6px;
     cursor: pointer;
     font-family: Menlo, monospace;
-    font-size: 14px;
+    font-size: 13px;
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    white-space: nowrap;
 }
 
 #theme-toggle:hover {
@@ -112,9 +137,21 @@ section {
     color: var(--yellow);
 }
 
+.action-row {
+    display: flex;
+    justify-content: center;
+}
+
+#game-area {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px 0;
+}
+
 time {
     color: var(--yellow);
-    font-size: 24px;
+    font-size: 32px;
     font-weight: bold;
 }
 
@@ -131,18 +168,19 @@ p {
     display: flex;
     flex-wrap: wrap;
     gap: 3px 8px;
-    margin: 16px 0;
+    margin: 0;
     min-height: 60px;
+    line-height: 1.8;
 }
 
 m-letter {
     color: var(--gray);
     position: relative;
-    font-size: 18px;
+    font-size: 20px;
     &.active::before {
         content : "|";
         color: var(--yellow);
-        font-size: 16px;
+        font-size: 18px;
         position: absolute;
         left: -75%;
         animation: 1s blink infinite ease-in-out;
@@ -178,10 +216,6 @@ m-word {
     }
 }
 
-#game {
-    display: flex;
-}
-
 #results {
     display: none;
 }
@@ -190,11 +224,13 @@ m-word {
     display: flex;
     flex-direction: column;
     gap: 24px;
+    padding-top: 32px;
 }
 
 #stats {
     display: flex;
-    gap: 32px;
+    gap: 48px;
+    justify-content: center;
     flex-wrap: wrap;
 }
 
@@ -202,50 +238,28 @@ m-word {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    text-align: center;
 }
 
 h2 {
     font-weight: 400;
     opacity: .4;
     margin: 0;
-    font-size: 14px;
+    font-size: 12px;
 }
 
 h3 {
     font-weight: 400;
     margin: 0;
-    font-size: 28px;
+    font-size: 36px;
     color: var(--yellow);
-}
-
-#results-actions {
-    display: flex;
-    gap: 16px;
-    margin-top: 16px;
-}
-
-button {
-    background: transparent;
-    border: 0;
-    margin-top: 32px;
-    padding: 8px;
-    opacity: .4;
-    display: inline-block;
-    transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
-    cursor: pointer;
-    border-radius: 16px;
-    &:hover {
-        background: var(--hover-bg);
-        opacity: 1;
-        scale: 110%;
-    }
 }
 
 .action-btn {
     background: transparent;
     border: 1px solid var(--border-color);
     color: var(--text-color);
-    padding: 12px 24px;
+    padding: 10px 20px;
     border-radius: 8px;
     cursor: pointer;
     font-family: Menlo, monospace;
@@ -253,6 +267,9 @@ button {
     transition: all 0.2s ease;
     margin-top: 0;
     opacity: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .action-btn:hover {
@@ -274,9 +291,13 @@ button {
 }
 
 #history {
-    margin-top: 32px;
-    padding-top: 32px;
-    border-top: 1px solid var(--border-color);
+    background: var(--sidebar-bg);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    height: fit-content;
+    position: sticky;
+    top: 24px;
 }
 
 #history-header {
@@ -287,25 +308,25 @@ button {
 }
 
 #history h2 {
-    font-size: 16px;
+    font-size: 14px;
     opacity: 0.6;
     margin: 0;
 }
 
 #history-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
 }
 
 .small-btn {
     background: transparent;
     border: 1px solid var(--border-color);
     color: var(--gray);
-    padding: 6px 12px;
-    border-radius: 6px;
+    padding: 4px 10px;
+    border-radius: 4px;
     cursor: pointer;
     font-family: Menlo, monospace;
-    font-size: 12px;
+    font-size: 11px;
     transition: all 0.2s ease;
     margin-top: 0;
     opacity: 1;
@@ -321,19 +342,19 @@ button {
 #history-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    max-height: 300px;
+    gap: 8px;
+    max-height: 400px;
     overflow-y: auto;
-    padding-right: 8px;
+    padding-right: 4px;
 }
 
 .history-item {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 16px;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
     background: var(--hover-bg);
-    border-radius: 8px;
+    border-radius: 6px;
     transition: all 0.2s ease;
 }
 
@@ -348,14 +369,15 @@ button {
 }
 
 .history-time {
-    font-size: 12px;
+    font-size: 10px;
     color: var(--gray);
 }
 
 .history-stats {
     display: flex;
-    gap: 16px;
-    font-size: 14px;
+    gap: 12px;
+    font-size: 12px;
+    flex-wrap: wrap;
 }
 
 .history-stat {
@@ -368,18 +390,19 @@ button {
 
 .history-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
+    margin-top: 4px;
 }
 
 .history-btn {
     background: transparent;
     border: 1px solid var(--border-color);
     color: var(--gray);
-    padding: 6px 12px;
-    border-radius: 6px;
+    padding: 4px 8px;
+    border-radius: 4px;
     cursor: pointer;
     font-family: Menlo, monospace;
-    font-size: 12px;
+    font-size: 10px;
     transition: all 0.2s ease;
     margin-top: 0;
     opacity: 1;
@@ -403,15 +426,16 @@ button {
 }
 
 #history-chart {
-    margin-top: 24px;
-    padding: 16px;
+    margin-top: 16px;
+    margin-bottom: 16px;
+    padding: 12px;
     background: var(--input-bg);
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 #chart-container {
     width: 100%;
-    height: 200px;
+    height: 160px;
     position: relative;
 }
 
@@ -445,9 +469,9 @@ button {
     position: absolute;
     background: var(--input-bg);
     border: 1px solid var(--border-color);
-    border-radius: 6px;
-    padding: 8px 12px;
-    font-size: 12px;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 11px;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.2s ease;
@@ -460,25 +484,53 @@ button {
 
 #no-history {
     text-align: center;
-    padding: 32px;
+    padding: 24px 16px;
     color: var(--gray);
-    font-size: 14px;
+    font-size: 12px;
 }
 
 ::-webkit-scrollbar {
-    width: 6px;
+    width: 4px;
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--hover-bg);
-    border-radius: 3px;
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
     background: var(--gray);
-    border-radius: 3px;
+    border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
     background: var(--yellow);
+}
+
+@media (max-width: 900px) {
+    main {
+        flex-direction: column;
+    }
+    
+    #sidebar {
+        width: 100%;
+        order: 2;
+    }
+    
+    #main-content {
+        order: 1;
+    }
+    
+    #history {
+        position: static;
+    }
+    
+    .setting-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    
+    #history-list {
+        max-height: 250px;
+    }
 }

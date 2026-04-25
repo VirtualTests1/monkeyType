@@ -3,13 +3,12 @@ import { words as INITIAL_WORDS } from './data.js';
 const $time = document.querySelector('#timer');
 const $paragraph = document.querySelector('#text');
 const $input = document.querySelector('input');
-const $game = document.querySelector('#game');
+const $gameArea = document.querySelector('#game-area');
 const $results = document.querySelector('#results');
 const $wpm = document.querySelector('#results-wpm');
 const $accuracy = document.querySelector('#results-accuracy');
 const $resultsTime = document.querySelector('#results-time');
 const $reloadBtn = document.querySelector('#reloadBtn');
-const $settingsBtn = document.querySelector('#settingsBtn');
 const $themeToggle = document.querySelector('#theme-toggle');
 const $themeText = document.querySelector('#theme-text');
 const $historyList = document.querySelector('#history-list');
@@ -25,6 +24,7 @@ const $timeModeBtns = document.querySelectorAll('[data-time-mode]');
 const INITIAL_TIME = 30;
 const HISTORY_KEY = 'typing_history';
 const THEME_KEY = 'typing_theme';
+const CHARS_PER_WORD = 5;
 
 let words = [];
 let currentTime = INITIAL_TIME;
@@ -33,6 +33,8 @@ let startTime = null;
 let elapsedTime = 0;
 let gameStarted = false;
 let gameEnded = false;
+let correctChars = 0;
+let totalChars = 0;
 
 let settings = {
     practiceMode: 'words',
@@ -72,16 +74,15 @@ function toggleTheme() {
 
 function updateThemeButton() {
     if (settings.theme === 'light') {
-        $themeText.textContent = 'Dark';
         $themeToggle.innerHTML = `
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
             <span id="theme-text">Dark</span>
         `;
     } else {
         $themeToggle.innerHTML = `
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="5"></circle>
                 <line x1="12" y1="1" x2="12" y2="3"></line>
                 <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -134,7 +135,7 @@ function initGame() {
         timerInterval = null;
     }
     
-    $game.style.display = 'flex';
+    $gameArea.style.display = 'flex';
     $results.style.display = 'none';
     $results.classList.remove('show');
     $input.value = "";
@@ -143,6 +144,8 @@ function initGame() {
     gameEnded = false;
     startTime = null;
     elapsedTime = 0;
+    correctChars = 0;
+    totalChars = 0;
     
     words = getPracticeWords(settings.practiceMode);
     
@@ -228,9 +231,6 @@ function initEvents() {
     $input.addEventListener('keydown', onKeyDown);
     $input.addEventListener('input', onInput);
     $reloadBtn.addEventListener('click', initGame);
-    $settingsBtn.addEventListener('click', () => {
-        initGame();
-    });
     
     $themeToggle.addEventListener('click', toggleTheme);
     
@@ -256,6 +256,35 @@ function initEvents() {
     $clearHistoryBtn.addEventListener('click', clearHistory);
 }
 
+function moveToNextWord($currentWord) {
+    const $nextWord = $currentWord.nextElementSibling;
+    
+    $currentWord.classList.remove('active', 'marked');
+    
+    const hasMissedLetters =
+        $currentWord.querySelectorAll('m-letter:not(.correct)').length > 0;
+    
+    if (hasMissedLetters) {
+        $currentWord.classList.add('marked');
+    } else {
+        $currentWord.classList.add('correct');
+    }
+    
+    if ($nextWord) {
+        $nextWord.classList.add('active');
+        const $nextLetter = $nextWord.querySelector('m-letter');
+        if ($nextLetter) {
+            $nextLetter.classList.add('active');
+        }
+        $input.value = '';
+    } else {
+        if (settings.timeMode === 'stopwatch') {
+            stopTimer();
+            gameOver();
+        }
+    }
+}
+
 function onKeyDown(event) {
     if (gameEnded) return;
     
@@ -267,33 +296,7 @@ function onKeyDown(event) {
     
     if (key === ' ') {
         event.preventDefault();
-        
-        const $nextWord = $currentWord.nextElementSibling;
-        
-        $currentWord.classList.remove('active', 'marked');
-        
-        const hasMissedLetters =
-            $currentWord.querySelectorAll('m-letter:not(.correct)').length > 0;
-        
-        if (hasMissedLetters) {
-            $currentWord.classList.add('marked');
-        } else {
-            $currentWord.classList.add('correct');
-        }
-        
-        if ($nextWord) {
-            $nextWord.classList.add('active');
-            const $nextLetter = $nextWord.querySelector('m-letter');
-            if ($nextLetter) {
-                $nextLetter.classList.add('active');
-            }
-            $input.value = '';
-        } else {
-            if (settings.timeMode === 'stopwatch') {
-                stopTimer();
-                gameOver();
-            }
-        }
+        moveToNextWord($currentWord);
         return;
     }
     
@@ -343,7 +346,6 @@ function onInput() {
     const $currentWord = $paragraph.querySelector('m-word.active');
     if (!$currentWord) return;
     
-    const $currentLetter = $currentWord.querySelector('m-letter.active');
     const currentWord = $currentWord.innerText.trim();
     
     $input.maxLength = currentWord.length;
@@ -355,6 +357,7 @@ function onInput() {
     );
     
     const inputValue = $input.value;
+    
     inputValue.split('').forEach((char, index) => {
         const $letter = $allLetters[index];
         if (!$letter) return;
@@ -365,6 +368,7 @@ function onInput() {
         $letter.classList.add(letterClass);
     });
     
+    const $currentLetter = $currentWord.querySelector('m-letter.active');
     if ($currentLetter) {
         $currentLetter.classList.remove('active', 'is-last');
     }
@@ -379,14 +383,26 @@ function onInput() {
         if ($lastLetter) {
             $lastLetter.classList.add('active', 'is-last');
         }
+        
+        const allCorrect = inputValue === currentWord;
+        if (allCorrect) {
+            moveToNextWord($currentWord);
+        }
     }
+}
+
+function calculateWPM(correctCharacters, timeInSeconds) {
+    if (timeInSeconds <= 0) return 0;
+    const wordsTyped = correctCharacters / CHARS_PER_WORD;
+    const timeInMinutes = timeInSeconds / 60;
+    return wordsTyped / timeInMinutes;
 }
 
 function gameOver() {
     gameEnded = true;
     stopTimer();
     
-    $game.style.display = 'none';
+    $gameArea.style.display = 'none';
     $results.style.display = 'flex';
     $results.classList.add('show');
     
@@ -402,10 +418,14 @@ function gameOver() {
     
     if (settings.timeMode === 'countdown') {
         actualTime = INITIAL_TIME;
-        wpm = (correctWords * 60) / actualTime;
+        correctChars = correctLetter;
+        totalChars = totalLetters + (correctWords > 0 ? correctWords - 1 : 0);
+        wpm = calculateWPM(correctLetter + (correctWords > 0 ? correctWords - 1 : 0), actualTime);
     } else {
         actualTime = elapsedTime > 0 ? elapsedTime : 1;
-        wpm = (correctWords * 60) / actualTime;
+        correctChars = correctLetter;
+        totalChars = totalLetters + (correctWords > 0 ? correctWords - 1 : 0);
+        wpm = calculateWPM(correctLetter + (correctWords > 0 ? correctWords - 1 : 0), actualTime);
     }
     
     $wpm.textContent = Math.round(wpm);
@@ -471,9 +491,8 @@ function renderHistory() {
                 <div class="history-time">${dateStr}</div>
                 <div class="history-stats">
                     <span class="history-stat"><strong>${item.wpm}</strong> WPM</span>
-                    <span class="history-stat"><strong>${item.accuracy.toFixed(1)}%</strong> Accuracy</span>
-                    <span class="history-stat"><strong>${formatTime(item.time)}</strong></span>
-                    <span class="history-stat" style="color: var(--gray);">${getModeLabel(item.practiceMode)}</span>
+                    <span class="history-stat"><strong>${item.accuracy.toFixed(1)}%</strong></span>
+                    <span class="history-stat">${formatTime(item.time)}</span>
                 </div>
             </div>
             <div class="history-actions">
@@ -536,7 +555,7 @@ function initGameWithCustomWords(customWords) {
         timerInterval = null;
     }
     
-    $game.style.display = 'flex';
+    $gameArea.style.display = 'flex';
     $results.style.display = 'none';
     $results.classList.remove('show');
     $input.value = "";
@@ -545,6 +564,8 @@ function initGameWithCustomWords(customWords) {
     gameEnded = false;
     startTime = null;
     elapsedTime = 0;
+    correctChars = 0;
+    totalChars = 0;
     
     words = customWords;
     
@@ -587,7 +608,7 @@ function clearHistory() {
     localStorage.removeItem(HISTORY_KEY);
     renderHistory();
     $historyChart.style.display = 'none';
-    $toggleChartBtn.textContent = 'Show Chart';
+    $toggleChartBtn.textContent = 'Chart';
 }
 
 let chartVisible = false;
@@ -597,11 +618,11 @@ function toggleChart() {
     
     if (chartVisible) {
         $historyChart.style.display = 'block';
-        $toggleChartBtn.textContent = 'Hide Chart';
+        $toggleChartBtn.textContent = 'Hide';
         renderChart();
     } else {
         $historyChart.style.display = 'none';
-        $toggleChartBtn.textContent = 'Show Chart';
+        $toggleChartBtn.textContent = 'Chart';
     }
 }
 
@@ -609,14 +630,14 @@ function renderChart() {
     const history = getHistory();
     
     if (history.length < 2) {
-        $chartSvg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--gray)" font-size="14">Need at least 2 practice sessions to show chart</text>';
+        $chartSvg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--gray)" font-size="11">Need at least 2 sessions</text>';
         return;
     }
     
     const container = document.getElementById('chart-container');
-    const width = container.clientWidth || 560;
-    const height = 200;
-    const padding = { top: 20, right: 20, bottom: 30, left: 50 };
+    const width = container.clientWidth || 260;
+    const height = 160;
+    const padding = { top: 20, right: 20, bottom: 30, left: 40 };
     const chartWidth = width - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
     
@@ -629,13 +650,13 @@ function renderChart() {
     
     let svgContent = '';
     
-    const gridLines = 5;
+    const gridLines = 4;
     for (let i = 0; i <= gridLines; i++) {
         const y = padding.top + (chartHeight / gridLines) * i;
         const value = maxWpm - (maxWpm - minWpm) * (i / gridLines);
         
         svgContent += `<line class="chart-grid" x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" />`;
-        svgContent += `<text x="${padding.left - 10}" y="${y + 4}" text-anchor="end" fill="var(--gray)" font-size="10">${Math.round(value)}</text>`;
+        svgContent += `<text x="${padding.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--gray)" font-size="9">${Math.round(value)}</text>`;
     }
     
     const points = history.map((item, index) => {
@@ -655,7 +676,7 @@ function renderChart() {
     }
     
     points.forEach(point => {
-        svgContent += `<circle class="chart-dot" cx="${point.x}" cy="${point.y}" r="5" data-index="${point.index}" />`;
+        svgContent += `<circle class="chart-dot" cx="${point.x}" cy="${point.y}" r="4" data-index="${point.index}" />`;
     });
     
     $chartSvg.innerHTML = svgContent;
@@ -676,7 +697,7 @@ function renderChart() {
             const containerRect = container.getBoundingClientRect();
             
             $chartTooltip.style.left = `${rect.left - containerRect.left + 10}px`;
-            $chartTooltip.style.top = `${rect.top - containerRect.top - 60}px`;
+            $chartTooltip.style.top = `${rect.top - containerRect.top - 50}px`;
             $chartTooltip.classList.add('show');
         });
         
