@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,25 +8,100 @@
 </head>
 <body>
 <main>
+<section id="settings">
+    <div class="setting-group">
+        <span class="setting-label">Practice Mode</span>
+        <div class="setting-options">
+            <button class="setting-btn active" data-mode="words">Words</button>
+            <button class="setting-btn" data-mode="word">Single Word</button>
+            <button class="setting-btn" data-mode="sentence">Sentence</button>
+        </div>
+    </div>
+    
+    <div class="setting-group">
+        <span class="setting-label">Time Mode</span>
+        <div class="setting-options">
+            <button class="setting-btn active" data-time-mode="countdown">Countdown</button>
+            <button class="setting-btn" data-time-mode="stopwatch">Stopwatch</button>
+        </div>
+    </div>
+    
+    <button id="theme-toggle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <span id="theme-text">Dark</span>
+    </button>
+</section>
+
 <section id="game">
-<time></time>
-<p>hello world</p>
+<time id="timer">30</time>
+<p id="text">hello world</p>
 <input autofocus type="text">
 </section>
+
 <section id="results">
-<h2>WPM</h2>
-<h3 id="results-wpm"></h3>
+<div id="stats">
+    <div class="stat-item">
+        <h2>WPM</h2>
+        <h3 id="results-wpm"></h3>
+    </div>
+    <div class="stat-item">
+        <h2>Accuracy</h2>
+        <h3 id="results-accuracy"></h3>
+    </div>
+    <div class="stat-item">
+        <h2>Time</h2>
+        <h3 id="results-time"></h3>
+    </div>
+</div>
 
-<h2>Accuracy</h2>
-<h3 id="results-accuracy"></h3>
+<div id="results-actions">
+    <button id="reloadBtn" class="action-btn primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19.933 13.041a8 8 0 1 1 -9.925 -8.788c3.899 -1 7.935 1.007 9.425 4.747" />
+            <path d="M20 4v5h-5" />
+        </svg>
+        Try Again
+    </button>
+    <button id="settingsBtn" class="action-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        Settings
+    </button>
+</div>
+</section>
 
-<button id="reloadBtn"><svg   width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.5"  stroke-linecap="round"  stroke-linejoin="round"  ><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M19.933 13.041a8 8 0 1 1 -9.925 -8.788c3.899 -1 7.935 1.007 9.425 4.747" /><path d="M20 4v5h-5" /></svg></button>
-
-
-
-
+<section id="history">
+    <div id="history-header">
+        <h2>Practice History</h2>
+        <div id="history-actions">
+            <button id="toggleChartBtn" class="small-btn">Show Chart</button>
+            <button id="clearHistoryBtn" class="small-btn">Clear All</button>
+        </div>
+    </div>
+    
+    <div id="history-chart" style="display: none;">
+        <div id="chart-container">
+            <svg id="chart-svg"></svg>
+            <div id="chart-tooltip" class="chart-tooltip"></div>
+        </div>
+    </div>
+    
+    <div id="history-list"></div>
+    <div id="no-history">No practice history yet. Start typing to see your progress!</div>
 </section>
 </main>
 </body>
-<script type="module" src="script.js"></script> 
+<script type="module" src="script.js"></script>
 </html>
